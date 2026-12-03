@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      MAX_UPLOAD_BYTES: 10485760
+      MAX_IMAGE_PIXELS: 16777216
+      MODEL_INFERENCE_ENABLED: "true"
+      MODEL_CHECKPOINT_PATH: /app/models/best_unet_brats2020.pth
+      MODEL_ARCHITECTURE_VERIFIED: "true"
+      MODEL_PREPROCESSING_VERIFIED: "true"
+      MODEL_BASE_CHANNELS: 32
+      MODEL_DEVICE: cpu
+      MODEL_NORMALIZATION: none
+      MODEL_OUTPUT_IS_LOGITS: "true"
+      MODEL_THRESHOLD: "0.5"
+    volumes:
+      - ./models:/app/models:ro
+    restart: unless-stopped

@@ -1,0 +1,86 @@
+# Python environments, bytecode, and test caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Node dependencies and generated builds
+node_modules/
+frontend/dist/
+frontend/coverage/
+coverage/
+dist/
+build/
+
+# Local secrets and environment files; keep placeholder examples trackable
+.env
+.env.*
+!.env.example
+!.env.production.example
+secrets/
+credentials/
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Raw datasets, samples, and temporary uploads
+/data/
+/datasets/
+/dataset/
+/raw_data/
+**/data/
+**/datasets/
+**/dataset/
+**/raw_data/
+**/BraTS2020_training_data/
+/validation samples/
+/testing samples/
+/test samples/
+/validation evidence/
+**/uploads/
+**/tmp/
+**/temp/
+*.h5
+*.hdf5
+*.nii
+*.nii.gz
+*.npz
+*.npy
+*.mat
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.tmp
+*.part
+*.log
+*.sqlite
+*.sqlite3
+
+# Generated MRI figures in training artifacts
+/training artifacts/predictions/*.png
+/training artifacts/training curves/*.png
+
+# Keep the actual inference checkpoint available to Git and Docker.
+# Other model/checkpoint formats remain ignored.
+*.pth
+!models/best_unet_brats2020.pth
+*.pt
+*.ckpt
+*.onnx
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp

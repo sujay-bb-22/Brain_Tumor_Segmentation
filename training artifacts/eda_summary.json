@@ -1,0 +1,17 @@
+{
+    "total_slices": 57195,
+    "tumor_positive_slices": 24422,
+    "empty_slices": 32773,
+    "tumor_positive_percentage": 42.69953667278608,
+    "empty_percentage": 57.30046332721391,
+    "channel_positive_slices": [
+        15213,
+        24139,
+        14373
+    ],
+    "channel_pixel_counts": [
+        8161996,
+        21302318,
+        7268410
+    ]
+}
