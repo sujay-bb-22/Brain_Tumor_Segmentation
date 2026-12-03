@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
-import { AlertTriangle, Check, Database, Download, FolderUp, Image as ImageIcon, RotateCcw, Trash2, UploadCloud } from "lucide-react";
+import { AlertTriangle, Check, Database, Download, Files, FolderUp, Image as ImageIcon, RotateCcw, Trash2, UploadCloud } from "lucide-react";
+import { BatchAnalysisPanel } from "./BatchAnalysisPanel";
 import { ErrorMessage, LoadingState } from "../components/Status";
+import { TumorDetectionResult } from "../components/TumorDetectionResult";
 import type { ApiStatusState } from "../hooks/useApiStatus";
 import type { DatasetAnalysisState } from "../hooks/useDatasetAnalysis";
 import type { SingleImageAnalysisState } from "../hooks/useSingleImageAnalysis";
@@ -12,7 +14,7 @@ interface DualInputPageProps {
 }
 
 export function DualInputPage({ dataset, singleImage, apiStatus }: DualInputPageProps) {
-  const [mode, setMode] = useState<"dataset" | "image">("dataset");
+  const [mode, setMode] = useState<"dataset" | "image" | "batch">("dataset");
   const datasetInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [datasetDragging, setDatasetDragging] = useState(false);
@@ -29,12 +31,15 @@ export function DualInputPage({ dataset, singleImage, apiStatus }: DualInputPage
         </div>
       </section>
 
-      <div className="input-mode-tabs" role="tablist" aria-label="MRI input mode">
+      <div className="input-mode-tabs input-mode-tabs--batch" role="tablist" aria-label="MRI input mode">
         <button type="button" role="tab" aria-selected={mode === "dataset"} onClick={() => setMode("dataset")} className={mode === "dataset" ? "is-active" : ""}>
           <Database size={17} /><span><strong>Multi-Modal MRI Dataset</strong><small>Four-modality HDF5 for real segmentation</small></span>
         </button>
         <button type="button" role="tab" aria-selected={mode === "image"} onClick={() => setMode("image")} className={mode === "image" ? "is-active" : ""}>
           <ImageIcon size={17} /><span><strong>Single MRI Image</strong><small>JPEG/JPG/PNG preprocessing and preview</small></span>
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "batch"} onClick={() => setMode("batch")} className={mode === "batch" ? "is-active" : ""}>
+          <Files size={17} /><span><strong>Batch MRI Analysis</strong><small>Multiple HDF5 samples, sequential inference</small></span>
         </button>
       </div>
 
@@ -44,7 +49,9 @@ export function DualInputPage({ dataset, singleImage, apiStatus }: DualInputPage
         </div>
       )}
 
-      {mode === "dataset" ? (
+      {mode === "batch" ? (
+        <BatchAnalysisPanel />
+      ) : mode === "dataset" ? (
         <div className="dual-mode-panel" role="tabpanel">
           <section className="workflow-progress" aria-label="HDF5 inference workflow">
             <div className="workflow-progress__heading"><span className="eyebrow">BRATS 2020 INFERENCE</span><strong>{dataset.prediction ? "Inference complete" : dataset.isPredicting ? "Running inference" : "HDF5 model workflow"}</strong></div>
@@ -67,6 +74,7 @@ export function DualInputPage({ dataset, singleImage, apiStatus }: DualInputPage
           {dataset.error && <ErrorMessage title="HDF5 workflow could not be completed" message={dataset.error} />}
           {(dataset.isPreparing || dataset.isPredicting) && <LoadingState progress={dataset.uploadProgress} />}
           {dataset.result && <section className="analysis-success dataset-prepared" role="status"><Check size={18}/><div><strong>Dataset validation successful</strong><span>Shape {dataset.result.input_shape.join(" × ")} · FLAIR, T1, T1ce, T2 · Mask ignored during preparation</span></div></section>}
+          {dataset.prediction && <TumorDetectionResult predictedTumorPixels={dataset.prediction.tumor_pixel_count} />}
           {dataset.prediction && <section className="dataset-prediction" aria-label="HDF5 model prediction"><div className="segmentation-comparison-grid"><figure><img src={dataset.prediction.images.original} alt="Original FLAIR input"/><figcaption>Original MRI input</figcaption></figure>{dataset.prediction.images.groundTruth && <figure><img src={dataset.prediction.images.groundTruth} alt="Ground-truth tumor mask"/><figcaption>Ground-truth mask</figcaption></figure>}<figure><img src={dataset.prediction.images.mask} alt="Actual predicted tumor mask"/><figcaption>Actual predicted mask</figcaption></figure><figure><img src={dataset.prediction.images.overlay} alt="Prediction overlay"/><figcaption>Prediction overlay</figcaption></figure></div><div className="result-metrics"><article><span>Tumor pixels</span><strong>{dataset.prediction.tumor_pixel_count.toLocaleString()}</strong><small>Actual model prediction</small></article>{dataset.prediction.ground_truth_available && dataset.prediction.sample_dice != null && <article><span>Sample Dice</span><strong>{dataset.prediction.sample_dice.toFixed(4)}</strong><small>Uploaded sample only</small></article>}{dataset.prediction.ground_truth_available && dataset.prediction.sample_iou != null && <article><span>Sample IoU</span><strong>{dataset.prediction.sample_iou.toFixed(4)}</strong><small>Uploaded sample only</small></article>}{dataset.prediction.ground_truth_available && dataset.prediction.sample_precision != null && <article><span>Sample precision</span><strong>{dataset.prediction.sample_precision.toFixed(4)}</strong><small>Uploaded sample only</small></article>}{dataset.prediction.ground_truth_available && dataset.prediction.sample_recall != null && <article><span>Sample recall</span><strong>{dataset.prediction.sample_recall.toFixed(4)}</strong><small>Uploaded sample only</small></article>}<article><span>Inference time</span><strong>{dataset.prediction.inference_duration_ms.toFixed(1)} ms</strong><small>Model execution</small></article></div>{!dataset.prediction.ground_truth_available && <p className="result-footnote">Ground-truth comparison is unavailable because this HDF5 file has no valid mask dataset.</p>}</section>}
           <div className="analysis-actions"><div className="analysis-actions__hint"><AlertTriangle size={15}/><span>Run inference only for a genuine four-channel HDF5 MRI slice; do not interpret output as diagnosis.</span></div><div className="analysis-actions__buttons">{dataset.file && <button className="button button--secondary" type="button" onClick={dataset.reset}><RotateCcw size={14}/>Reset</button>}<button className="button button--secondary" type="button" disabled={!dataset.file || dataset.file.status !== "ready" || dataset.isPreparing || dataset.isPredicting} onClick={() => void dataset.prepare()}>{dataset.isPreparing ? "Preparing…" : "Prepare only"}</button><button className="button button--primary" type="button" disabled={!dataset.file || dataset.file.status !== "ready" || dataset.isPreparing || dataset.isPredicting} onClick={() => void dataset.predict()}>{dataset.isPredicting ? "Running inference…" : "Run inference"}</button></div></div>
           <section className="dataset-format-note"><Database size={18}/><div><strong>Compatible mode requirement</strong><p>The HDF5 <code>image</code> dataset must contain four channels. Channel order is FLAIR, T1, T1ce, T2. An optional mask is used only for sample-level ground-truth comparison.</p></div></section>
