@@ -4,7 +4,12 @@ import type { PredictionResult } from "../types/api";
 
 export type Visualization = "comparison" | "original" | "groundTruth" | "mask" | "overlay" | "probability";
 
-const visualizations: { id: Visualization; label: string; shortLabel: string; source?: keyof PredictionResult["images"] }[] = [
+const visualizations: {
+  id: Visualization;
+  label: string;
+  shortLabel: string;
+  source?: "original" | "groundTruth" | "mask" | "overlay" | "probability";
+}[] = [
   { id: "comparison", label: "Four-view comparison", shortLabel: "Compare" },
   { id: "original", label: "Original FLAIR", shortLabel: "Original", source: "original" },
   { id: "groundTruth", label: "Ground-truth mask", shortLabel: "Ground truth", source: "groundTruth" },
@@ -21,9 +26,13 @@ interface SegmentationOverlayProps {
 export function SegmentationOverlay({ result, visualization }: SegmentationOverlayProps) {
   const selected = visualizations.find((item) => item.id === visualization) ?? visualizations[0];
   if (visualization === "comparison") {
-    const comparisonViews: [string, string][] = [
-      ["Original FLAIR", result.images.original],
-    ];
+    const comparisonViews: [string, string][] = [];
+    if (result.images.modalities) {
+      for (const name of ["FLAIR", "T1", "T1ce", "T2"] as const) {
+        const source = result.images.modalities[name];
+        if (source) comparisonViews.push([`${name} MRI`, source]);
+      }
+    }
     if (result.images.groundTruth) comparisonViews.push(["Ground-truth mask", result.images.groundTruth]);
     comparisonViews.push(
       ["Binary mask", result.images.mask],

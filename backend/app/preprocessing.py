@@ -27,6 +27,7 @@ class ImageValidationError(ValueError):
 class PreprocessedInput:
     tensor: torch.Tensor
     flair_preview: np.ndarray
+    modality_previews: Mapping[str, np.ndarray]
 
 
 def _decode_grayscale(
@@ -65,6 +66,38 @@ def _decode_grayscale(
     if pixels.ndim != 2 or pixels.size == 0:
         raise ImageValidationError(f"{modality} did not decode to a non-empty grayscale image.")
     return pixels
+
+
+def normalize_mri_for_visualization(image: np.ndarray) -> np.ndarray:
+    """Normalize one MRI channel for display without changing model input data."""
+    if image.ndim != 2:
+        raise ImageValidationError(
+            f"MRI visualization channel must be two-dimensional; received {image.shape}."
+        )
+    if image.size == 0:
+        raise ImageValidationError("MRI visualization channel is empty.")
+    if not np.issubdtype(image.dtype, np.number):
+        raise ImageValidationError("MRI visualization channel must contain numeric values.")
+
+    values = np.asarray(image, dtype=np.float32).copy()
+    finite = np.isfinite(values)
+    if not finite.any():
+        raise ImageValidationError("MRI visualization channel contains no finite intensity values.")
+
+    finite_values = values[finite]
+    low = float(np.percentile(finite_values, 1.0))
+    high = float(np.percentile(finite_values, 99.0))
+    if not np.isfinite(low) or not np.isfinite(high) or high <= low:
+        constant_value = float(finite_values[0])
+        result = np.full(values.shape, 128, dtype=np.uint8)
+        if constant_value == 0:
+            result.fill(0)
+        return result
+
+    values = np.where(finite, values, low)
+    clipped = np.clip(values, low, high)
+    scaled = (clipped - low) * (255.0 / (high - low))
+    return np.clip(np.rint(scaled), 0, 255).astype(np.uint8)
 
 
 def _normalize(image: np.ndarray, method: str) -> np.ndarray:
@@ -142,8 +175,16 @@ def preprocess_modalities(
     if stacked.shape != (4, INPUT_HEIGHT, INPUT_WIDTH) or not np.isfinite(stacked).all():
         raise ImageValidationError("Preprocessing produced invalid tensor values or dimensions.")
 
+    modality_previews = {
+        name: normalize_mri_for_visualization(resized[name])
+        for name in MODALITY_ORDER
+    }
     tensor = torch.from_numpy(stacked).unsqueeze(0)
-    return PreprocessedInput(tensor=tensor, flair_preview=resized["FLAIR"])
+    return PreprocessedInput(
+        tensor=tensor,
+        flair_preview=modality_previews["FLAIR"],
+        modality_previews=modality_previews,
+    )
 
 
 def preprocess_hdf5_image(image: np.ndarray, settings: Settings) -> PreprocessedInput:
@@ -181,9 +222,14 @@ def preprocess_hdf5_image(image: np.ndarray, settings: Settings) -> Preprocessed
     if stacked.shape != (4, INPUT_HEIGHT, INPUT_WIDTH):
         raise ImageValidationError("HDF5 preprocessing produced an invalid tensor shape.")
 
-    flair_preview = np.clip(normalized[0] * 255.0, 0, 255).astype(np.uint8)
-    if settings.model_normalization == "none":
-        flair_preview = np.clip(normalized[0], 0, 255).astype(np.uint8)
+    modality_previews = {
+        name: normalize_mri_for_visualization(channels[index])
+        for index, name in enumerate(MODALITY_ORDER)
+    }
 
     tensor = torch.from_numpy(stacked).unsqueeze(0)
-    return PreprocessedInput(tensor=tensor, flair_preview=flair_preview)
+    return PreprocessedInput(
+        tensor=tensor,
+        flair_preview=modality_previews["FLAIR"],
+        modality_previews=modality_previews,
+    )

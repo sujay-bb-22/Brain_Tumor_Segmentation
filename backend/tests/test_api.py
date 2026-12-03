@@ -401,5 +401,6 @@ def test_prediction_response_schema_is_documented(client):
         "original_mri_base64",
         "segmentation_overlay_base64",
         "probability_map_base64",
+        "mri_modalities_base64",
     }.issubset(properties)
     assert "/api/predict" in response.json()["paths"]

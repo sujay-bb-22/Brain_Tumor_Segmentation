@@ -301,6 +301,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outl
 .segmentation-canvas img { display: block; width: auto; max-width: min(100%, 490px); height: auto; max-height: 430px; object-fit: contain; image-rendering: auto; }
 .segmentation-canvas--mask img { image-rendering: pixelated; }
 .segmentation-comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; background: #061116; }
+.segmentation-comparison-grid figure:first-child { grid-column: 1 / -1; }
 .segmentation-comparison-grid figure { position: relative; display: grid; min-width: 0; min-height: 210px; place-items: center; overflow: hidden; margin: 0; border: 1px solid #1d3940; border-radius: 5px; background: #09191e; }
 .segmentation-comparison-grid figure img { display: block; width: 100%; height: 210px; object-fit: contain; }
 .segmentation-comparison-grid figcaption { position: absolute; right: 7px; bottom: 7px; max-width: calc(100% - 14px); padding: 5px 7px; border: 1px solid #29444b; border-radius: 4px; color: #d7e4e2; background: rgba(7, 20, 25, 0.92); font-family: var(--mono); font-size: 8px; text-align: right; }

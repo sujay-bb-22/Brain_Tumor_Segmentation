@@ -39,6 +39,12 @@ function makePrediction(tumorPixels: number, withGroundTruth = true): Prediction
     original_mri_base64: "AA==",
     segmentation_overlay_base64: "AA==",
     probability_map_base64: "AA==",
+    mri_modalities_base64: {
+      FLAIR: "AA==",
+      T1: "AA==",
+      T1ce: "AA==",
+      T2: "AA==",
+    },
     ground_truth_available: withGroundTruth,
     ground_truth_mask_base64: withGroundTruth ? "AA==" : null,
     ground_truth_pixel_count: withGroundTruth ? 2 : null,
@@ -52,6 +58,7 @@ function makePrediction(tumorPixels: number, withGroundTruth = true): Prediction
       mask: png,
       overlay: png,
       probability: png,
+      modalities: { FLAIR: png, T1: png, T1ce: png, T2: png },
       ...(withGroundTruth ? { groundTruth: png } : {}),
     },
   };
@@ -238,6 +245,10 @@ describe("Batch MRI Analysis", () => {
     await waitForText(panel, "BATCH SUMMARY");
     const callCount = apiMocks.submitHdf5Prediction.mock.calls.length;
     expect(panel.querySelector('[aria-label="Visual results for positive.h5"]')).not.toBeNull();
+    expect(panel.textContent).toContain("FLAIR MRI");
+    expect(panel.textContent).toContain("T1 MRI");
+    expect(panel.textContent).toContain("T1ce MRI");
+    expect(panel.textContent).toContain("T2 MRI");
 
     await act(async () => {
       panel.querySelector<HTMLButtonElement>("button.batch-sample-select:nth-of-type(1)")?.click();

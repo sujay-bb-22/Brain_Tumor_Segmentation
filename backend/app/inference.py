@@ -26,6 +26,7 @@ class PredictionResult:
     original_mri_base64: str
     segmentation_overlay_base64: str
     probability_map_base64: str
+    mri_modalities_base64: dict[str, str] | None = None
     image_mime_type: str = "image/png"
 
 
@@ -102,6 +103,10 @@ def predict(
         binary_mask,
         probabilities,
     )
+    modality_images = {
+        name: _encode_png(preprocessed.modality_previews[name])
+        for name in ("FLAIR", "T1", "T1ce", "T2")
+    }
     return PredictionResult(
         tumor_detected=pixel_count > 0,
         tumor_pixel_count=pixel_count,
@@ -112,4 +117,5 @@ def predict(
         original_mri_base64=original_b64,
         segmentation_overlay_base64=overlay_b64,
         probability_map_base64=probability_b64,
+        mri_modalities_base64=modality_images,
     )

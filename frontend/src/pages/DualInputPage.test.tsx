@@ -45,6 +45,12 @@ function predictionResult(
     original_mri_base64: "AA==",
     segmentation_overlay_base64: "AA==",
     probability_map_base64: "AA==",
+    mri_modalities_base64: {
+      FLAIR: "AA==",
+      T1: "AA==",
+      T1ce: "AA==",
+      T2: "AA==",
+    },
     ground_truth_available: groundTruthAvailable,
     ground_truth_mask_base64: groundTruthAvailable ? "AA==" : null,
     ground_truth_pixel_count: groundTruthAvailable ? 2 : null,
@@ -58,6 +64,7 @@ function predictionResult(
       mask: image,
       overlay: image,
       probability: image,
+      modalities: { FLAIR: image, T1: image, T1ce: image, T2: image },
       ...(groundTruthAvailable ? { groundTruth: image } : {}),
     },
   };

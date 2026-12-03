@@ -49,6 +49,10 @@ class PredictionResponse(BaseModel):
     probability_map_base64: str = Field(
         description="PNG-encoded probability heatmap, base64 encoded."
     )
+    mri_modalities_base64: dict[str, str] = Field(
+        default_factory=dict,
+        description="Independently normalized PNG visualizations keyed by FLAIR, T1, T1ce, and T2.",
+    )
     image_mime_type: str = Field(default="image/png", description="MIME type for returned images.")
 
 

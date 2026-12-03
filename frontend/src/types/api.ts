@@ -22,6 +22,7 @@ export interface PredictionImages {
   mask: string;
   overlay: string;
   probability: string;
+  modalities?: Record<string, string>;
   groundTruth?: string;
 }
 
@@ -36,6 +37,7 @@ export interface PredictionResponse {
   original_mri_base64: string;
   segmentation_overlay_base64: string;
   probability_map_base64: string;
+  mri_modalities_base64?: Record<string, string>;
   ground_truth_available?: boolean;
   ground_truth_mask_base64?: string | null;
   ground_truth_pixel_count?: number | null;

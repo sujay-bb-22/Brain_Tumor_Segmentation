@@ -151,6 +151,14 @@ function parsePrediction(payload: unknown): PredictionResult {
     overlay: imageDataUrl(response.segmentation_overlay_base64!, mimeType),
     probability: imageDataUrl(response.probability_map_base64!, mimeType),
   };
+  if (response.mri_modalities_base64) {
+    images.modalities = Object.fromEntries(
+      Object.entries(response.mri_modalities_base64).map(([name, base64]) => [
+        name,
+        imageDataUrl(base64, mimeType),
+      ]),
+    );
+  }
   if (response.ground_truth_available && response.ground_truth_mask_base64) {
     images.groundTruth = imageDataUrl(response.ground_truth_mask_base64, mimeType);
   }
